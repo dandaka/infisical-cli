@@ -74,7 +74,7 @@ func TestEstablishUserLoginSession(t *testing.T) {
 		{
 			name:            "variable set to true fails without a login",
 			env:             []string{INFISICAL_DISABLE_BROWSER_LOGIN_NAME + "=true"},
-			wantStderrMatch: "To login, run [infisical login]",
+			wantStderrMatch: "To log in, run [infisical login]",
 		},
 		{
 			name:            "variable set to 1 fails without a login",

@@ -97,7 +97,7 @@ var runLoginCommand = func() error {
 func EstablishUserLoginSession() LoggedInUserDetails {
 	// Unattended jobs (cron, launchd, CI) have nobody to finish a browser login, and every run would open another tab.
 	if AutomaticLoginDisabled() {
-		PrintErrorMessageAndExit(fmt.Sprintf("No valid login session was found, and the automatic login is disabled by %s. To login, run [infisical login]", INFISICAL_DISABLE_BROWSER_LOGIN_NAME))
+		PrintErrorMessageAndExit(fmt.Sprintf("No valid login session was found, and the automatic login is disabled by %s. To log in, run [infisical login]", INFISICAL_DISABLE_BROWSER_LOGIN_NAME))
 	}
 
 	log.Info().Msg("No valid login session found, triggering login flow")
@@ -108,7 +108,7 @@ func EstablishUserLoginSession() LoggedInUserDetails {
 
 	loggedInUserDetails, err := GetCurrentLoggedInUserDetails(true)
 	if err != nil {
-		PrintErrorMessageAndExit("You must be logged in to run this command. To login, run [infisical login]")
+		PrintErrorMessageAndExit("You must be logged in to run this command. To log in, run [infisical login]")
 	}
 
 	if loggedInUserDetails.LoginExpired {
