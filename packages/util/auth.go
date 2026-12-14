@@ -1,9 +1,11 @@
 package util
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	infisicalSdk "github.com/infisical/go-sdk"
 	"github.com/rs/zerolog/log"
@@ -60,14 +62,20 @@ func IsAuthMethodValid(authMethod string, allowUserAuth bool) (isValid bool, str
 	return false, ""
 }
 
-// EstablishUserLoginSession handles the login flow to either create a new session or restore an expired one.
-// It returns fresh user details if login is successful.
-func EstablishUserLoginSession() LoggedInUserDetails {
-	log.Info().Msg("No valid login session found, triggering login flow")
+// AutomaticLoginDisabled reports whether INFISICAL_DISABLE_BROWSER_LOGIN opts out of the automatic login.
+// Like the telemetry opt-out, any value other than empty, 0 or false counts, so a typo never opens a browser.
+func AutomaticLoginDisabled() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv(INFISICAL_DISABLE_BROWSER_LOGIN_NAME))) {
+	case "", "0", "false":
+		return false
+	}
+	return true
+}
 
+var runLoginCommand = func() error {
 	exePath, err := os.Executable()
 	if err != nil {
-		PrintErrorMessageAndExit(fmt.Sprintf("Failed to determine executable path: %v", err))
+		return fmt.Errorf("Failed to determine executable path: %v", err)
 	}
 
 	loginArgs := LoginRenewalArgs(ResolveActiveProfileDetails())
@@ -78,9 +86,24 @@ func EstablishUserLoginSession() LoggedInUserDetails {
 	loginCmd.Stdout = os.Stdout
 	loginCmd.Stderr = os.Stderr
 
-	err = loginCmd.Run()
-	if err != nil {
-		PrintErrorMessageAndExit(fmt.Sprintf("Failed to automatically trigger login flow. Please run [infisical login] manually to login."))
+	if err := loginCmd.Run(); err != nil {
+		return errors.New("Failed to automatically trigger login flow. Please run [infisical login] manually to login.")
+	}
+	return nil
+}
+
+// EstablishUserLoginSession handles the login flow to either create a new session or restore an expired one.
+// It returns fresh user details if login is successful.
+func EstablishUserLoginSession() LoggedInUserDetails {
+	// Unattended jobs (cron, launchd, CI) have nobody to finish a browser login, and every run would open another tab.
+	if AutomaticLoginDisabled() {
+		PrintErrorMessageAndExit(fmt.Sprintf("No valid login session was found, and the automatic login is disabled by %s. To login, run [infisical login]", INFISICAL_DISABLE_BROWSER_LOGIN_NAME))
+	}
+
+	log.Info().Msg("No valid login session found, triggering login flow")
+
+	if err := runLoginCommand(); err != nil {
+		PrintErrorMessageAndExit(err.Error())
 	}
 
 	loggedInUserDetails, err := GetCurrentLoggedInUserDetails(true)

@@ -42,6 +42,9 @@ const (
 	INFISICAL_DISABLE_TELEMETRY_NAME = "INFISICAL_DISABLE_TELEMETRY"
 	DO_NOT_TRACK_NAME                = "DO_NOT_TRACK"
 
+	// stops a command from starting [infisical login] on its own when the session is missing or expired
+	INFISICAL_DISABLE_BROWSER_LOGIN_NAME = "INFISICAL_DISABLE_BROWSER_LOGIN"
+
 	VAULT_BACKEND_AUTO_MODE = "auto"
 	VAULT_BACKEND_FILE_MODE = "file"
 

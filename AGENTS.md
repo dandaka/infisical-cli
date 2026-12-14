@@ -30,6 +30,10 @@ The short version: never remove or rename a command or flag (hide it instead), a
 
 Short commands use `Telemetry.CaptureEvent`, which flushes before exiting. Use `CaptureEventAsync` only for commands that go on to run something long-lived; a short command that uses it loses the event. The opt-out (`--telemetry=false`, `INFISICAL_DISABLE_TELEMETRY`, `DO_NOT_TRACK`) is applied globally in `initTelemetry`.
 
+### Automatic login
+
+A command that finds no session, or an expired one, starts `infisical login` through `util.EstablishUserLoginSession` (`RequireLogin` calls it too), which opens a browser. Keep every such path going through that function: it is where `INFISICAL_DISABLE_BROWSER_LOGIN` makes the command fail instead, for unattended jobs. An explicit `infisical login` ignores the variable.
+
 ### Code comments
 
 **Default to no comments.** One earns its place only by explaining *why*: a non-obvious constraint, a workaround, an ordering dependency, or logic that looks wrong until you know the reason.
